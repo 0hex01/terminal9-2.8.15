@@ -106,7 +106,7 @@ carries the window's initial target to `create_window_widget`.
 | Marker | Effect |
 |---|---|
 | `TERMINAL9_PANE_GATE=on` | pane opens with per-connection network approval |
-| `TERMINAL9_PANE_GATE=off` | pane opens ungated (plugin-pane default) |
+| `TERMINAL9_PANE_GATE=off` | pane opens ungated (explicit opt-out of the default gate) |
 | `TERMINAL9_PANE_PRIVATE=1` | private pane: ungated, no broker log lines, `posture` reports `private` |
 
 The marker flows window env → pane env → windows spawned inside, so child

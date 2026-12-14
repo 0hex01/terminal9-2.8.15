@@ -125,9 +125,10 @@ window runs:
 | `TERMINAL9_PANE_GATE=off` | Pane opens ungated. |
 | `TERMINAL9_PANE_PRIVATE=1` | Private pane: ungated, and the broker keeps the pane out of `broker.log`/journald; the mode socket's `posture` action reports `private`. |
 
-Plugin panes default to `gate=off` even without a declaration (2.8.12+);
-a regular pane ignores these markers and always starts gated. A
-`TERMINAL9_PANE_GATE` declaration always wins over the plugin default.
+Plugin panes open gated like any regular pane (since 2.8.15); a regular
+pane ignores these markers and always starts gated. A
+`TERMINAL9_PANE_GATE` declaration wins over the default either way —
+a plugin opts into an ungated pane explicitly with `gate=off`.
 Because environ is the exec-time snapshot, a running process cannot
 retrofit a posture, and plugin panes blank the markers in their shell env
 so a lease fabricated inside a pane cannot mint a privileged one.

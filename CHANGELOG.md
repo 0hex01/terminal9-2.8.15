@@ -2,6 +2,11 @@
 
 ## 2.8.15
 
+- Plugin panes now open gated like regular panes: the plugin-window
+  ungated default from 2.8.12 is removed. A plugin opts out explicitly
+  with TERMINAL9_PANE_GATE=off; TERMINAL9_PANE_PRIVATE=1 still implies
+  ungated. Closes the bypass where a gated pane could spawn a plugin
+  window that escaped approval entirely.
 - Native plugin ABI: append-only extension adds
   `set_context_menu_populator` to `Terminal9NativeHostV1`. A takeover
   module registers a populate callback; on secondary click the host hands

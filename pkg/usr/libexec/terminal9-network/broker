@@ -235,7 +235,9 @@ def run_cgroup(control, lease, pane_pid, pane_start, uid, ram_mode=False,
     pane must still accept connections from other host-local processes.
     Note that socket cgroupv2 only matches socket-backed packets.
 
-    RAM, VM and plugin-window panes start with outbound approval disabled
+    RAM and VM panes start with outbound approval disabled; plugin-window
+    panes open gated like any regular pane (since 2.8.15) — a plugin that
+    wants an ungated pane declares TERMINAL9_PANE_GATE=off explicitly.
     but keep the cgroup's non-loopback inbound drop rule. Plugin panes
     print a notice pointing at `terminal9-networkctl enable` so the user
     can turn approval on. VM traffic is NATed by QEMU.
@@ -255,8 +257,7 @@ def run_cgroup(control, lease, pane_pid, pane_start, uid, ram_mode=False,
     if pane_flags.get("gate") is not None:
         enabled = pane_flags["gate"] and not ram_mode and not vm_mode
     else:
-        enabled = not (ram_mode or vm_mode or private or
-                       pane_flags.get("plugin"))
+        enabled = not (ram_mode or vm_mode or private)
     gate = Gate(control, enabled=enabled)
     queue = NetfilterQueue()
     bound = False

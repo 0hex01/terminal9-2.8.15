@@ -20,7 +20,8 @@ extern "C" {
  *
  *   TERMINAL9_PANE_GATE=on    open the pane with per-connection network
  *                             approval enabled
- *   TERMINAL9_PANE_GATE=off   open ungated (the default for plugin panes)
+ *   TERMINAL9_PANE_GATE=off   open ungated (plugin panes are gated like
+ *                             regular panes unless declared otherwise)
  *   TERMINAL9_PANE_PRIVATE=1  private pane: ungated, absent from the
  *                             broker log, `posture` reports "private"
  *
