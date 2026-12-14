@@ -3303,13 +3303,22 @@ static gboolean on_button_press(GtkWidget *w, GdkEventButton *ev, gpointer /*d*/
         gpointer udata = g_object_get_data(
             G_OBJECT(w), "terminal9-plugin-context-data");
         GtkWidget *menu = gtk_menu_new();
-        if (populate(GTK_WIDGET(w), menu, ev->x, ev->y, udata) &&
-            gtk_container_get_children(GTK_CONTAINER(menu))) {
-            gtk_menu_popup_at_pointer(GTK_MENU(menu),
-                                      reinterpret_cast<GdkEvent *>(ev));
-        } else {
+        if (!populate(GTK_WIDGET(w), menu, ev->x, ev->y, udata)) {
             gtk_widget_destroy(menu);
+            return FALSE;   // declined — let the event propagate
         }
+        GList *kids = gtk_container_get_children(GTK_CONTAINER(menu));
+        const gboolean has_items = kids != nullptr;
+        g_list_free(kids);
+        if (!has_items) {
+            gtk_widget_destroy(menu);
+            return TRUE;    // consumed, intentionally empty
+        }
+        gtk_widget_show_all(menu);
+        g_signal_connect(menu, "deactivate",
+                         G_CALLBACK(gtk_widget_destroy), nullptr);
+        gtk_menu_popup_at_pointer(GTK_MENU(menu),
+                                  reinterpret_cast<GdkEvent *>(ev));
         return TRUE;
     }
     if (!active_term())
@@ -3341,6 +3350,8 @@ static gboolean on_button_press(GtkWidget *w, GdkEventButton *ev, gpointer /*d*/
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), menu_item("Quit",      G_CALLBACK(gtk_main_quit)));
 
     gtk_widget_show_all(menu);
+    g_signal_connect(menu, "deactivate",
+                     G_CALLBACK(gtk_widget_destroy), nullptr);
     gtk_menu_popup_at_pointer(GTK_MENU(menu), reinterpret_cast<GdkEvent *>(ev));
     return TRUE;
 }

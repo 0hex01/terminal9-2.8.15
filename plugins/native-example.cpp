@@ -30,10 +30,10 @@ gboolean populate_context_menu(GtkWidget *, GtkWidget *menu, gdouble,
     GtkWidget *close = gtk_menu_item_new_with_label("Close Terminal9");
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), show);
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), close);
-    g_signal_connect_swapped(show, "activate", G_CALLBACK(show_message),
-                             instance);
-    g_signal_connect_swapped(close, "activate", G_CALLBACK(close_window),
-                             instance);
+    g_signal_connect(show, "activate", G_CALLBACK(show_message),
+                     instance);
+    g_signal_connect(close, "activate", G_CALLBACK(close_window),
+                     instance);
     gtk_widget_show_all(menu);
     return TRUE;
 }
@@ -75,7 +75,10 @@ GtkWidget *create_window(const Terminal9NativeHostV1 *host, GtkWidget *window,
         host->add_accelerator(window, item, "<Control><Shift>e");
         gtk_widget_show(item);
     }
-    if (host->set_context_menu_populator)
+    if (host->struct_size >=
+            offsetof(Terminal9NativeHostV1, set_context_menu_populator) +
+                sizeof host->set_context_menu_populator &&
+        host->set_context_menu_populator)
         host->set_context_menu_populator(window, populate_context_menu,
                                          instance);
     *instance_data = instance;

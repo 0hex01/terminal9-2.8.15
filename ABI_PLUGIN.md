@@ -246,7 +246,10 @@ static gboolean populate_menu(GtkWidget *, GtkWidget *menu, gdouble,
     return TRUE;
 }
 /* in create_window_widget: */
-if (host->set_context_menu_populator)   /* NULL on hosts < 2.8.15 */
+if (host->struct_size >=
+        offsetof(Terminal9NativeHostV1, set_context_menu_populator) +
+            sizeof host->set_context_menu_populator &&
+    host->set_context_menu_populator)
     host->set_context_menu_populator(window, populate_menu, instance);
 ```
 
@@ -259,8 +262,9 @@ Semantics:
 - Return `FALSE` → the event propagates, so the module's own
   `button-press-event` handlers still work as a fallback or for
   widget-scoped menus.
-- The field is an append-only ABI extension: check it for `NULL` before
-  calling (older hosts leave it absent; `struct_size` won't cover it).
+- **Never read the field without the `struct_size` check.** On a host older
+  than 2.8.15 the struct ends before it — a bare NULL check reads out of
+  bounds. `offsetof(...)+sizeof(field)` is the append-only guard idiom.
 - Passing `NULL` as the populator clears a registration.
 
 On hosts older than 2.8.15 (no `set_context_menu_populator`), the DIY route
